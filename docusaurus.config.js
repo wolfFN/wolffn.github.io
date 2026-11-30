@@ -229,14 +229,10 @@ module.exports = {
           // It is recommended to set document id as docs home page (`docs/` path).
           // homePageId: 'docs/javascript/basic',
           sidebarPath: require.resolve('./sidebars.js'),
-          // Please change this to your repo.
-          // editUrl: 'https://github.com/facebook/docusaurus/edit/master/website/',
         },
         blog: {
           showReadingTime: true,
-          // Please change this to your repo.
-          editUrl:
-            'https://github.com/facebook/docusaurus/edit/master/website/blog/',
+          editUrl: 'https://github.com/wolfFN/wolffn.github.io/edit/master/',
         },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
