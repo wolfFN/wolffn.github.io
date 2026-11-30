@@ -4,72 +4,76 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a Docusaurus 3 documentation website containing technical articles, blog posts, and documentation on various topics including web development, databases, algorithms, tools, and books. The site is organized into several main sections:
+This is a Docusaurus 3 site (deployed to https://wolffn.github.io) containing technical articles, blog posts, and notes on web development, databases, algorithms, tools, photography, and books. Most content is written in Chinese. The main sections are:
 
-1. **Blog**: Personal articles and tutorials
-2. **Docs**: Technical documentation organized by topic (JavaScript, TypeScript, CSS, Libraries, Database, Python, Tools, Algorithms)
-3. **Books**: Summaries and notes on various books organized by category
+1. **Articles (Blog)**: Personal articles and tutorials under `/blog`
+2. **Docs**: Technical documentation organized by topic under `/docs`
+3. **Books**: Reading notes under `/docs/books`, one sidebar per book category
 
 ## Development Commands
 
-This project uses **pnpm** as its package manager (see `pnpm-lock.yaml`).
+This project uses **pnpm** as its package manager (see `pnpm-lock.yaml`). CI uses Node 22 and pnpm 10.
 
-### Installation
 ```bash
-pnpm install
+pnpm install       # install dependencies
+pnpm dev           # (or pnpm start) local dev server with live reload
+pnpm build         # build static site into ./build — run this to validate changes (broken links/MDX errors fail the build)
+pnpm clear         # clear Docusaurus cache (.docusaurus) if the dev server behaves oddly
 ```
-
-### Local Development
-```bash
-pnpm dev
-# or
-pnpm start
-```
-Starts a local development server with live reload.
-
-### Build
-```bash
-pnpm build
-```
-Generates static content into the `build` directory.
 
 ### Deployment
-```bash
-pnpm deploy
-```
-Builds the website and deploys to GitHub Pages (`gh-pages` branch via the `deploy` script).
+
+Deployment is automatic: `.github/workflows/gh-pages.yml` builds on every push to `master` and publishes `./build` to the `gh-pages` branch. Pull requests against `master` only run a test build.
+
+A manual deploy is also possible with `pnpm run deploy`. Note: plain `pnpm deploy` does **not** run the package.json script — it invokes pnpm's built-in workspace `deploy` command.
 
 ## Codebase Architecture
 
 ### Directory Structure
-- `/blog` - Blog posts in Markdown format with dates in filenames
-- `/docs` - Documentation organized by topic categories
-- `/src` - Custom React components and styling
-- `/static` - Static assets (images, fonts, etc.)
+- `/blog` - Blog posts (`YYYY-MM-DD-title.md`)
+- `/docs` - Documentation organized by topic directories
+- `/src` - Homepage (`src/pages/index.js`) and global styles (`src/css/custom.css`)
+- `/static` - Static assets: `static/img/{blog,docs,site}`, `static/fonts`
+- `/plans` - Historical plans/logs (e.g. the 2025-09 Docusaurus v2→v3 + yarn→pnpm migration); not part of the site
+- `sidebars.js` - All docs sidebars
+- `docusaurus.config.js` - Site config, navbar, footer, Algolia search
 
-### Documentation Organization
-Documentation is organized in `sidebars.js` with the following main categories:
-- **General**: Core web concepts (DOM, network, security, etc.)
-- **JavaScript**: Language features and concepts
-- **TypeScript**: Type system and advanced features
-- **CSS**: Styling concepts and techniques
-- **Library**: Framework and library documentation (React, Vue, Node, etc.)
-- **Database**: MySQL, PostgreSQL documentation
-- **Python**: Python and SQLAlchemy documentation
-- **Tools**: Development tools, shell commands, IDEs
-- **Algorithm**: Data structures and algorithms
+### Navbar ↔ Sidebars
 
-Note: The **Database** and **Python** sidebar categories are backed by files under `docs/data/db` and `docs/data/python`. There is also a `docs/photography` directory (e.g. Lightroom config notes).
+The navbar (in `docusaurus.config.js`) groups the sidebars defined in `sidebars.js`:
+
+| Navbar item | Sidebar(s) in `sidebars.js` | Docs directory |
+|---|---|---|
+| Web ▾ | `General`, `JavaScript`, `TypeScript`, `CSS`, `Library` | `docs/general`, `docs/javascript`, `docs/typescript`, `docs/css`, `docs/library` |
+| Data ▾ | `Database`, `Python` | `docs/data/db`, `docs/data/python` |
+| Algorithm | `algorithm` | `docs/algorithm` |
+| Tools | `tools` | `docs/tools` |
+| Photography | none (single page, no sidebar) | `docs/photography` |
+| Books ▾ | `booksParenting`, `booksHealth`, … (14 total) | `docs/books/<category>` |
+| Articles | blog | `blog` |
+
+### Adding Content
+
+**Technical docs (non-book)**: sidebars are hand-written lists of doc IDs. After creating `docs/<topic>/<name>.md`, add `'<topic>/<name>'` to the matching sidebar in `sidebars.js`, otherwise it won't appear in the sidebar.
+
+**Books**: each category is its own sidebar built by the `bookCategory(label, dir)` helper in `sidebars.js`, which autogenerates items from `docs/books/<dir>/`.
+- *New book*: just drop the `.md` file into the right `docs/books/<category>/` directory — no sidebar edit needed. Items sort by filename unless overridden.
+- *Ordering / short label*: use frontmatter, e.g. `sidebar_position: 1` and `sidebar_label: 干眼自救` (see `docs/books/health/干眼自救.md`).
+- *New category*: create `docs/books/<dir>/` with at least one doc (an empty category sidebar breaks the build), add `books<Name>: bookCategory('<中文名>', '<dir>')` in `sidebars.js`, **and** add a matching `{ type: 'docSidebar', sidebarId: 'books<Name>', label: '<中文名>' }` entry to the Books dropdown in `docusaurus.config.js`.
+
+**Blog posts**: name the file `blog/YYYY-MM-DD-title.md` (`.mdx` if it needs JSX). Frontmatter usually has `title` and `tags`; put `<!--truncate-->` after the intro to set the list-page excerpt.
+
+**Images**: put them under `static/img/docs/...` or `static/img/blog/...`. In MDX they can be imported as modules (see `docs/photography/lightroom-config.md`).
 
 ### Content Format
-- Blog posts follow the naming convention `YYYY-MM-DD-title.md`
-- Documentation files are in Markdown format
-- Supports MDX for interactive components
-- Mermaid diagrams are enabled for visual documentation
+- Markdown, with MDX supported (Docusaurus 3 uses MDX v3 parsing, so stray `{`, `<` in `.md` files can break the build)
+- Mermaid diagrams are enabled (` ```mermaid ` code blocks)
+- Docs frontmatter typically sets `title`; book docs may also set `sidebar_label` / `sidebar_position`
 
 ## Key Dependencies
-- Docusaurus 3 for static site generation
-- React 18 for UI components
-- Prism (prism-react-renderer) for syntax highlighting
-- Mermaid (@docusaurus/theme-mermaid) for diagrams
-- Algolia for search functionality
+- Docusaurus 3 (`@docusaurus/core`, `preset-classic`)
+- React 18
+- Prism (`prism-react-renderer`) for syntax highlighting (github / dracula themes)
+- Mermaid (`@docusaurus/theme-mermaid`) for diagrams
+- Algolia DocSearch for search (configured in `themeConfig.algolia`)
+- LXGW WenKai web font, loaded from jsDelivr via `stylesheets`
