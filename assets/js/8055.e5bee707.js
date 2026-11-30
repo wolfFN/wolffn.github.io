@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkwolffn_github_io=self.webpackChunkwolffn_github_io||[]).push([[8055],{88055:(e,f,i)=>{i.d(f,{createInfoServices:()=>s.v});var s=i(64555);i(24214)}}]);

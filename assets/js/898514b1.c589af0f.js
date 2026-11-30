@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkwolffn_github_io=self.webpackChunkwolffn_github_io||[]).push([[9067],{19187:e=>{e.exports=JSON.parse('{"tags":[{"label":"react","permalink":"/docs/tags/react","count":1}]}')}}]);

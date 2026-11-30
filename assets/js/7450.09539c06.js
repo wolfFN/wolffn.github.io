@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkwolffn_github_io=self.webpackChunkwolffn_github_io||[]).push([[7450],{27450:(a,e,f)=>{f.r(e),f.d(e,{DocSearchModal:()=>h.a1});var h=f(75564)}}]);
